@@ -216,7 +216,7 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-lg sm:text-xl font-bold serif-font tracking-tight">八字・紫微・姓名・風水命盤</h1>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium border border-emerald-300">v5.12</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium border border-emerald-300">v5.13</span>
           </div>
           <p class="text-xs theme-muted">
             來源出處：八字/姓名改編自
@@ -298,7 +298,7 @@
       </div>
 
       <div class="text-xs theme-muted flex items-center gap-2 flex-wrap">
-        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">版本 v5.12</span>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">版本 v5.13</span>
         <span>來源對照：</span>
         <a href="https://yunora.ai/bazi" target="_blank" rel="noopener noreferrer" class="underline hover:text-amber-700">八字</a>
         <span>·</span>
@@ -313,7 +313,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-2 border-b theme-border">
         <div class="flex items-center gap-2 flex-wrap">
           <h2 class="text-base font-bold serif-font">請輸入生辰年月日時</h2>
-          <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">v5.12</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">v5.13</span>
           <span class="text-xs theme-muted">（八字與紫微命盤自動同步生辰資料）</span>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
@@ -634,7 +634,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h3 class="text-base sm:text-lg font-bold serif-font">原站經典命盤呈現（1:1 還原 yunora.ai/bazi 格式）</h3>
             <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold">經典直書表格</span>
-            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">v5.12</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">v5.13</span>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <div class="inline-flex items-center gap-1.5 text-xs">
@@ -1196,7 +1196,7 @@
         <span id="footerExtraCredits" class="hidden sm:inline">（參考：黃恆堉、李鐵筆、陳德生、黃冠寰/江幸芬、林相如、勸學齋主等著作｜原作者聯絡：pyfate@gmail.com）</span>
       </div>
       <div class="flex items-center gap-3">
-        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">系統版本 v5.12</span>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold border border-emerald-300">系統版本 v5.13</span>
         <button type="button" id="footerEmbedBtn" class="underline hover:text-amber-700 font-medium">取得網站嵌入代碼</button>
       </div>
     </div>
@@ -6110,6 +6110,16 @@
         ? (lyBranchIdx - (b.lunar.month - 1) + b.hourOpt.branchIdx + 24) % 12
         : null;
 
+      // 歲前十二神 & 將前十二神：流年模式依「所選流年地支」起算，先天本命盤依「生年地支」起算（對齊萬宗紫微原版）
+      const activeYearBranchFor12 = (lyBranchIdx !== null) ? lyBranchIdx : b.pillars.year.branchIdx;
+      let activeJiangStart = 0;
+      if ([2, 6, 10].includes(activeYearBranchFor12)) activeJiangStart = 6;
+      else if ([8, 0, 4].includes(activeYearBranchFor12)) activeJiangStart = 0;
+      else if ([5, 9, 1].includes(activeYearBranchFor12)) activeJiangStart = 9;
+      else activeJiangStart = 3;
+      const getActiveSuiqian = (bIdx) => SUIQIAN_12[(bIdx - activeYearBranchFor12 + 12) % 12];
+      const getActiveJiangqian = (bIdx) => JIANGQIAN_12[(bIdx - activeJiangStart + 12) % 12];
+
       // DaXian & LiuNian Sihua & Flow Stars
       const dxSihuaMap = activeDaxian ? (SIHUA_TABLE[activeDaxian.stem] || {}) : {};
       const lySihuaMap = lyStem ? (SIHUA_TABLE[lyStem] || {}) : {};
@@ -6266,8 +6276,8 @@
               <!-- Bottom-Left: 博士 / 將前 / 歲前 + 流月 -->
               <div class="text-[10px] space-y-0.5 text-teal-800 dark:text-teal-300 font-medium">
                 <div>${p.boshi}</div>
-                <div>${p.jiangqian}</div>
-                <div>${p.suiqian} ${liuYueStr ? `<span class="text-blue-600 dark:text-blue-400 font-bold ml-0.5">${liuYueStr}</span>` : ''}</div>
+                <div>${getActiveJiangqian(p.branchIdx)}</div>
+                <div>${getActiveSuiqian(p.branchIdx)} ${liuYueStr ? `<span class="text-blue-600 dark:text-blue-400 font-bold ml-0.5">${liuYueStr}</span>` : ''}</div>
               </div>
 
               <!-- Bottom-Right: 小X / 年X / 大X / 本命宮位 + 十二長生 + 宮干支 -->
@@ -6573,7 +6583,7 @@
           <h4 class="font-bold serif-font text-sm">
             📖 萬宗紫微【命書解讀・三方四正與宮干飛化】— 目前點選：【本${selPalace.roleName}】（${selPalace.stem}${selPalace.branch}宮 ${selPalace.isShen ? '・身宮所在' : ''}）
           </h4>
-          <span class="text-xs theme-muted">大限：${selPalace.daxian}歲 ｜ 博士：${selPalace.boshi} ｜ 歲前：${selPalace.suiqian} ｜ 將前：${selPalace.jiangqian} ｜ 長生：${selPalace.changsheng}</span>
+          <span class="text-xs theme-muted">大限：${selPalace.daxian}歲 ｜ 博士：${selPalace.boshi} ｜ 歲前：${getActiveSuiqian(selPalace.branchIdx)} ｜ 將前：${getActiveJiangqian(selPalace.branchIdx)} ｜ 長生：${selPalace.changsheng}</span>
         </div>
 
         <!-- 三方四正會照 -->
